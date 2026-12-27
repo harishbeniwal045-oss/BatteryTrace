@@ -1,0 +1,32 @@
+﻿{% extends "base.html" %}{% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+  <div class="card"><span>Total</span><strong>{{ stats.total or 0 }}</strong></div>
+  <div class="card"><span>Active</span><strong>{{ stats.active or 0 }}</strong></div>
+  <div class="card"><span>Reused</span><strong>{{ stats.reused or 0 }}</strong></div>
+  <div class="card"><span>Recycled</span><strong>{{ stats.recycled or 0 }}</strong></div>
+  <div class="card"><span>Avg SoH</span><strong>{{ stats.avg_soh or 0 }}%</strong></div>
+</div>
+<div class="box">
+  <h2>Batteries</h2>
+  <table>
+    <tr><th>ID</th><th>Model</th><th>Capacity</th><th>SoH</th><th>Status</th><th>Location</th><th></th></tr>
+    {% for b in batteries %}
+    <tr>
+      <td><b>{{ b.battery_id }}</b></td><td>{{ b.model }}</td><td>{{ b.capacity_kwh }} kWh</td>
+      <td>{{ b.soh }}%</td><td><span class="tag {{ b.status.lower().replace(' ','-') }}">{{ b.status }}</span></td>
+      <td>{{ b.location }}</td><td><a href="{{ url_for('details', battery_id=b.battery_id) }}">View</a></td>
+    </tr>
+    {% else %}<tr><td colspan="7">No batteries found.</td></tr>{% endfor %}
+  </table>
+</div>
+<div class="box">
+  <h2>Recent Events</h2>
+  <table>
+    <tr><th>ID</th><th>Event</th><th>Status</th><th>Location</th><th>Notes</th></tr>
+    {% for e in events %}
+    <tr><td>{{ e.battery_id }}</td><td>{{ e.event_type }}</td><td>{{ e.new_status }}</td><td>{{ e.location }}</td><td>{{ e.notes }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

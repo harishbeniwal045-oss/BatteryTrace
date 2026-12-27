@@ -1,0 +1,36 @@
+﻿{% extends "base.html" %}{% block content %}
+<h1>{{ b.battery_id }} — <span class="tag {{ b.status.lower().replace(' ','-') }}">{{ b.status }}</span></h1>
+<div class="grid">
+  <div class="card"><span>SoH</span><strong>{{ b.soh }}%</strong></div>
+  <div class="card"><span>Cycles</span><strong>{{ b.cycles }}</strong></div>
+  <div class="card"><span>Model</span><strong>{{ b.model }}</strong></div>
+  <div class="card"><span>Location</span><strong>{{ b.location }}</strong></div>
+</div>
+<div class="two">
+  <form method="POST" action="{{ url_for('add_event', battery_id=b.battery_id) }}" class="box stack">
+    <h2>Record Event</h2>
+    <select name="event_type"><option>Installed</option><option>In Use</option><option>Inspection</option><option>Maintenance</option><option>Repurposed</option><option>Recycled</option></select>
+    <select name="new_status">{% for s in statuses %}<option {% if b.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <input name="location" value="{{ b.location }}" required>
+    <input name="notes" placeholder="Notes">
+    <button type="submit" class="btn">Save Event</button>
+  </form>
+  <form method="POST" action="{{ url_for('add_health', battery_id=b.battery_id) }}" class="box stack">
+    <h2>Update Health</h2>
+    <input type="number" step="0.1" min="0" max="100" name="soh" value="{{ b.soh }}" required>
+    <input type="number" min="0" name="cycles" value="{{ b.cycles }}" required>
+    <input name="notes" placeholder="Diagnostic notes">
+    <button type="submit" class="btn">Update Health</button>
+  </form>
+</div>
+<div class="box">
+  <h2>Lifecycle History</h2>
+  <table><tr><th>Event</th><th>Status</th><th>Location</th><th>Notes</th><th>Date</th></tr>
+  {% for e in events %}<tr><td>{{ e.event_type }}</td><td>{{ e.new_status }}</td><td>{{ e.location }}</td><td>{{ e.notes }}</td><td>{{ e.recorded_at }}</td></tr>{% endfor %}</table>
+</div>
+<div class="box">
+  <h2>Health History</h2>
+  <table><tr><th>SoH</th><th>Cycles</th><th>Notes</th><th>Date</th></tr>
+  {% for h in health %}<tr><td>{{ h.soh }}%</td><td>{{ h.cycles }}</td><td>{{ h.notes }}</td><td>{{ h.recorded_at }}</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

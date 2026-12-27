@@ -1,0 +1,22 @@
+﻿{% extends "base.html" %}{% block content %}
+<h1>Recycling Management</h1>
+<div class="box">
+  <table>
+    <tr><th>ID</th><th>SoH</th><th>Cycles</th><th>Status</th><th>Action</th></tr>
+    {% for b in batteries %}
+    <tr>
+      <td><a href="{{ url_for('details', battery_id=b.battery_id) }}"><b>{{ b.battery_id }}</b></a></td>
+      <td>{{ b.soh }}%</td><td>{{ b.cycles }}</td><td>{{ b.status }}</td>
+      <td>
+        <form method="POST" class="inline">
+          <input type="hidden" name="battery_id" value="{{ b.battery_id }}">
+          <input name="location" value="{{ b.location }}" required>
+          <button name="action" value="Reused" class="btn blue">Reused</button>
+          <button name="action" value="Recycled" class="btn amber">Recycled</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
